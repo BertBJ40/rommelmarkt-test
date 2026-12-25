@@ -835,6 +835,7 @@ const styleOf=(v,b,x,adm)=>b.has(v)?{color:'#5a625b',weight:1,fillColor:'#8b938c
 function paint(adm){const b=bezet(),x=geblok();for(const v of ALL){const s=styleOf(v,b,x,adm);polys[v].setStyle({dashArray:null,...s});if(!adm&&w.v.includes(v))polys[v].bringToFront()}labels(adm)}
 function labels(adm){lab.clearLayers();if(map.getZoom()<20)return;const vb=map.getBounds().pad(.1),b=bezet();for(const v of ALL){const c=boxOf([v]).getCenter();if(!vb.contains(c))continue;
  L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'nr'+(b.has(v)?' w':''),html:String(v),iconSize:[40,12]})}).addTo(lab)}}
+function opStraat(k){const vs=ALL.filter(v=>sid(v)==k),ok=vs.filter(v=>pick(v)),m=boxOf(vs).getCenter(),af=v=>m.distanceTo(boxOf([v]).getCenter()),b=(ok.length?ok:vs).reduce((a,v)=>af(v)<af(a)?v:a);map.setView(boxOf([b]).getCenter(),20,{animate:false})}
 function mkMap(adm){const el=$('#map');if(!el)return;if(map){map.remove();map=null}
  const wm=(s,l)=>L.tileLayer(`https://geo.api.vlaanderen.be/${s}/wmts?layer=${l}&style=&tilematrixset=GoogleMapsVL&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix={z}&TileCol={x}&TileRow={y}`,{maxZoom:22,maxNativeZoom:21,minZoom:14,attribution:'Vakken bij benadering | Kaart: Digitaal Vlaanderen'});
  const k=wm('GRB','grb_bsk_grijs'),f=wm('OMWRGBMRVL','omwrgbmrvl');
@@ -842,7 +843,7 @@ function mkMap(adm){const el=$('#map');if(!el)return;if(map){map.remove();map=nu
  L.control.layers({'Kaart':k,'Luchtfoto':f},null,{collapsed:false}).addTo(map);L.control.scale({imperial:false}).addTo(map);
  lab=L.layerGroup().addTo(map);polys={};
  for(const v of ALL)polys[v]=L.polygon(GEO.p[v],{interactive:true}).on('click',()=>tap(v)).addTo(map);
- const key=adm=='h'?'h':adm?'a':'k'+w.str,vw=views[key];vw?map.setView(vw[0],vw[1]):map.fitBounds(boxOf(!adm&&w.str?ALL.filter(v=>streetOf(v)==w.str):ALL),{padding:[16,16]});
+ const key=adm=='h'?'h':adm?'a':'k'+w.str,vw=views[key];vw?map.setView(vw[0],vw[1]):!adm&&w.str?opStraat(sid(ALL.find(v=>streetOf(v)==w.str))):map.fitBounds(boxOf(ALL),{padding:[16,16]});
  map.on('zoomend moveend',()=>{views[key]=[map.getCenter(),map.getZoom()];labels(adm)});paint(adm)}
 const jump=`<div class="gaan" role="group" aria-label="Zoom naar straat"><button type="button" class="s" data-go="0">Alles</button>${SK.map(k=>`<button type="button" class="s" data-go="${k}">${STR[k]}</button>`).join('')}</div>`;
 const barTxt=()=>w.v.length?`Gekozen: <strong>${w.v.join(', ')}</strong> (${streetOf(w.v[0])}), ${eur(w.v.length*PRIJS)}`:'Nog geen plaats gekozen';
@@ -862,7 +863,7 @@ P.inschrijven=()=>{const k=w.stap;let h='<h1>Inschrijven</h1>'+steps();
  <label for="str">Waar sta je het liefst?</label><select id="str"><option value="">Geen voorkeur</option>${SK.map(k=>STR[k]).map(s=>`<option ${s==w.str?'selected':''}>${s}</option>`).join('')}</select>
  <label for="wat">Wat verkoop je?</label><select id="wat">${['Kledij','Speelgoed','Boeken en platen','Huisraad','Allerlei'].map(s=>`<option ${s==w.wat?'selected':''}>${s}</option>`).join('')}</select>
  <div class="box"><div id="calc" aria-live="polite"></div><div id="tek"></div></div><p class="err" id="e" role="alert"></p><div class="row"><button type="button" class="s" data-back>Terug</button><button>Kies je plaats</button></div></form>`;
- if(k==3)h+=`<p>Je hebt <strong>${need()} ${need()>1?'vakken naast elkaar':'vak'}</strong> nodig. Zoom in en tik op ${need()>1?'een vrij vak, de vakken ernaast worden mee gekozen':'een vrij vak'}.</p>
+ if(k==3)h+=`<p>Je hebt <strong>${need()} ${need()>1?'vakken naast elkaar':'vak'}</strong> nodig. ${w.str&&!asList?`Je ziet een vrij stuk van: ${w.str}. Versleep de kaart om verder te kijken, of zoom uit met de knop −. Tik op`:'Tik op'} ${need()>1?'een vrij vak, de vakken ernaast worden mee gekozen':'een vrij vak'}.</p>
  <div class="row"><button class="k ${asList?'s':''}" data-list="0" aria-pressed="${!asList}">Op de kaart</button><button class="k ${asList?'':'s'}" data-list="1" aria-pressed="${asList}">In een lijst</button></div>${CA}${legend}${asList?`<div id="plan">${plan()}</div>`:jump+'<div id="map" class="map" role="application" aria-label="Kaart met standplaatsen. Gebruik de knop In een lijst als je geen kaart kan bedienen."></div>'}<p class="err" id="e" role="alert"></p>
  <div class="bar"><span id="bt" aria-live="polite">${barTxt()}</span><span><button class="s" data-back>Terug</button> <button id="go" ${w.v.length?'':'disabled'}>Verder</button></span></div>`;
  if(k==4)h+=`<div class="box">Vak <strong>${w.v.join(', ')}</strong>, ${esc(streetOf(w.v[0]))}. Totaal <strong>${eur(w.v.length*PRIJS)}</strong>.<br>Nog <strong id="t"></strong> voor jou vastgehouden.</div>${CA}
@@ -906,7 +907,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
  if('back'in d){w.stap--;w.v=w.stap==3?w.v:[];clearInterval(timer);return render(1)}
  if(d.v)return tap(+d.v);
  if(d.list){asList=d.list=='1';return render()}
- if(d.go){const q=+d.go?ALL.filter(v=>sid(v)==d.go):ALL;return void map.fitBounds(boxOf(q),{padding:[16,16],maxZoom:20})}
+ if(d.go){if(route=='inschrijven'&&+d.go)return opStraat(+d.go);const q=+d.go?ALL.filter(v=>sid(v)==d.go):ALL;return void map.fitBounds(boxOf(q),{padding:[16,16],maxZoom:20})}
  if(t.id=='go'){w.tot=Date.now()+HOLD;w.stap=4;return render(1)}
  if(t.id=='again'){reset();return render(1)}
  if(d.fase){db.fase=d.fase;reset();save();return render()}
