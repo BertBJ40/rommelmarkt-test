@@ -736,7 +736,7 @@ body{background:#fff0b8}.box,.ca,.tick{background:#fff}.box,.tb{border-radius:8p
 .keus{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:40px 0 28px}.keus>a{background:#fff;border-radius:12px;color:var(--ink);text-decoration:none;padding:0 26px 26px;display:flex;flex-direction:column;align-items:flex-start}.keus .fg{margin:0 -26px;align-self:stretch}.keus .fg img{border-radius:12px 12px 0 0}.keus .fg figcaption{padding:0 26px}.keus h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:.5em 0 .2em}.keus p{margin:0 0 18px;font-size:18px}.keus .btn{margin-top:auto}.keus>a:hover .btn{background:var(--gd)}
 .brief{background:#fff;border-radius:12px;padding:18px 26px;display:flex;gap:20px;align-items:center}.brief p{margin:0;flex:1}
 @media(max-width:720px){.keus{grid-template-columns:1fr}.brief{flex-wrap:wrap}.brief p{flex:1 1 60%}}
-@media(min-width:721px){.hero{min-height:540px;align-items:flex-end}.hero .w{padding-block:44px 28px}.hk{margin-left:auto}.fg.hfg.eigen figcaption{right:auto;left:10px}}
+@media(min-width:721px){.hero{min-height:540px;align-items:flex-end}.hero .w{max-width:none;margin:0;padding:44px 28px 28px}.hk{margin-left:auto}.fg.hfg.eigen figcaption{right:auto;left:10px}}
 </style></head><body>
 <div class="test">TESTVERSIE: inschrijven en betalen is hier niet echt. Vul geen echte gegevens in.</div>
 <header><div class="w"><a class="logo" href="#/">ROMMELMARKT<br>ZULTE<small>29 mei 2027</small></a><nav aria-label="Hoofdmenu">
@@ -787,7 +787,7 @@ const FOTO='https://www-static.rommelmarktzulte.be/wp-content/uploads/2024/06/ro
 const foto=(n,alt,c)=>`<img class="${c}" src="${FOTO+n}.jpg" alt="${alt}" onerror="this.remove()">`;
 const mis=i=>{const f=i.dataset.f;i.dataset.f='';i.alt=i.dataset.a;f?i.src=FOTO+f+'.jpg':i.closest('figure').remove()};
 const laad=i=>{if(i.src.includes('foto-'))i.closest('figure').classList.add('eigen')};
-const plaat=(naam,alt,reserve,alt2,c)=>`<figure class="fg ${c||''}"><img src="foto-${naam}.jpg" alt="${alt}" data-f="${reserve||''}" data-a="${alt2||''}" onerror="mis(this)" onload="laad(this)"><figcaption>Foto: Pol De Frene</figcaption></figure>`;
+const plaat=(naam,alt,reserve,alt2,c)=>`<figure class="fg ${c||''}"><img src="foto-${naam}.jpg?2" alt="${alt}" data-f="${reserve||''}" data-a="${alt2||''}" onerror="mis(this)" onload="laad(this)"><figcaption>Foto: Pol De Frene</figcaption></figure>`;
 const KL=['#c8161d','#2f6fb3','#e39a1c','#0a6b1d','#7a4b9a'];
 const goods=[`<circle cx="24" cy="63" r="7" fill="#2f6fb3"/><rect x="21" y="52" width="6" height="6" fill="#2f6fb3"/><path d="M40 70V60h12v10z" fill="#ffd84d"/><path d="M52 62q6 0 0 6" fill="none" stroke="#ffd84d" stroke-width="2.5"/><path d="M66 70l4-14h8l4 14z" fill="#d9483b"/>`,
 `<rect x="20" y="54" width="5" height="16" fill="#d9483b"/><rect x="26" y="51" width="6" height="19" fill="#0a6b1d"/><rect x="33" y="56" width="5" height="14" fill="#e39a1c"/><rect x="39" y="53" width="6" height="17" fill="#2f6fb3"/><circle cx="68" cy="60" r="10" fill="#1d251e"/><circle cx="68" cy="60" r="3.5" fill="#ffd84d"/>`,
